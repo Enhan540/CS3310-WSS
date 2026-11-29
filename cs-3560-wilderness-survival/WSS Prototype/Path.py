@@ -11,12 +11,12 @@ class Path:
         self.food_cost = 0
 
 
-# adding new move to path
+	# adding new move to path
     def add_step(self, current_pos, next_pos, terrain):
         dx = next_pos.x - current_pos.x
         dy = next_pos.y - current_pos.y
 
-	# direction
+		# direction
         directions = {
             (0, -1): "MoveNorth",
             (0, 1): "MoveSouth",
@@ -32,7 +32,7 @@ class Path:
         if (dx, dy) not in directions: # if not 
             raise ValueError("Invalid move")
 
-	# save direction/position
+		# save direction/position
         self.moves.append(directions[(dx, dy)])
         self.positions.append(Position(next_pos.x, next_pos.y))
 
@@ -44,7 +44,7 @@ class Path:
 
 
 
-
+	
     def get_path(self):
         return self.moves.copy()
 
