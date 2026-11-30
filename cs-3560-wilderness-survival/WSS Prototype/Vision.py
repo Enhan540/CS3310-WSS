@@ -271,7 +271,7 @@ class Cautious(Vision):
         best_move = "East"
         smallest_cost = float("inf")
 
-        for terrain, move in self.ter_list:
+        for terrain, move in self.field_vision:
 
             # Check if Terrain is East
             if(move == best_move):
@@ -334,7 +334,7 @@ class Cautious(Vision):
         best_move = "East"
         smallest_cost = float("inf")
 
-        for terrain, move in self.ter_list:
+        for terrain, move in self.field_vision:
 
             # Check if Terrain is East
             if(move == best_move):
@@ -395,7 +395,7 @@ class Cautious(Vision):
         best_move = "East"
         smallest_cost = float("inf")
 
-        for terrain, move in self.ter_list:
+        for terrain, move in self.field_vision:
 
             # Check if Terrain is East
             if(move == best_move):
