@@ -69,7 +69,7 @@ vision = Vision.Cautious(ter_list)
 brain = Brain.Survival(vision)
 
 # Assign the map
-wss_map = Map(width, height, brain=brain, vision=vision, ter_list=ter_list)
+wss_map = Map(width, height, difficulty, brain=brain, vision=vision, ter_list=ter_list)
 
 # Continously go through the loop
 while(True):
@@ -105,7 +105,7 @@ while(True):
     if(wss_map.check_win_condition()):
 
         wss_map.generate_map()
-        print("Player made it to the West!")
+        print("Player made it to the East!")
         break
 
 # Game ends

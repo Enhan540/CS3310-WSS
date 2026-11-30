@@ -4,28 +4,16 @@ from Position import Position
 from Player import Player
 class Map():
 
-    def __init__(self, width, height, brain=None, vision=None, ter_list=None):
+    def __init__(self, width, height, difficulty, brain=None, vision=None, ter_list=None):
 
         # Width and height must not be negative
         self.width = width
         self.height = height
 
-        # The map knows where the player is. Assign random values
-        # for the max stats from 75 to 200
-        start_value = 75
-        end_value = 200
-
-        max_strength = random.randint(start_value,end_value)
-        max_water = random.randint(start_value,end_value)
-        max_food = random.randint(start_value,end_value)
-
-        # Assign random values for the current stats from 50
-        # to max stats
-        start_value = 50
-
-        current_strength = random.randint(start_value,max_strength)
-        current_water = random.randint(start_value,max_water)
-        current_food = random.randint(start_value,max_food)
+        # Difficulty decides max stats
+        max_strength = difficulty.max_strength
+        max_water = difficulty.max_water
+        max_food = difficulty.max_food
 
         # Assign the player's position to be in the leftmost
         # column of the map and calculate the middle of the
@@ -36,9 +24,8 @@ class Map():
         # Create the player and assign its position in
         # the map
         self.player = Player(max_strength, max_water, max_food,
-                             current_strength, current_water,
-                             current_food, player_position,
-                             brain=brain, vision=vision)
+                             max_strength, max_water, max_food, # stats start at max
+                             player_position, brain=brain, vision=vision)
 
         # Connect the player to the brain
         brain.player = self.player
