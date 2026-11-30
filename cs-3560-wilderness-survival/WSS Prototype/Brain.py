@@ -99,12 +99,12 @@ class Survival(Brain):
 
             # Reduce water and and food based on
             # current position of the terrain
-            self.player.current_food -= self.vision.ter_list[self.player.position.y][self.player.position.x].item_bonus[0].food_cost / 2
+            self.player.current_food -= max(1, self.vision.ter_list[self.player.position.y][self.player.position.x].item_bonus[0].food_cost // 2)
 
             if(self.player.current_food < 0):
                 self.player.current_food = 0
 
-            self.player.current_water -= self.vision.ter_list[self.player.position.y][self.player.position.x].item_bonus[1].water_cost / 2
+            self.player.current_water -= max(1, self.vision.ter_list[self.player.position.y][self.player.position.x].item_bonus[1].water_cost // 2)
             
             if(self.player.current_water < 0):
                 self.player.current_water = 0
