@@ -108,5 +108,14 @@ while(True):
         print("Player made it to the East!")
         break
 
+    # checks if player should be dead
+    if(wss_map.player.is_dead()):
+        
+        # ends game
+        wss_map.generate_map()
+        print("Player ran out of water or food")
+        break
+
+
 # Game ends
 print("Game ends!")

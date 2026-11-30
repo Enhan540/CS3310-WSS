@@ -41,3 +41,7 @@ class Player():
         print(f"Strength: {self.current_strength} / {self.max_strength}")
         print(f"Water: {self.current_water} / {self.max_water}")
         print(f"Food: {self.current_food} / {self.max_food}")
+
+    # function for ending game if stats drop below 0
+    def is_dead(self):
+        return self.current_water <= 0 or self.current_food <= 0

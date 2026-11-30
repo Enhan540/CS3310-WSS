@@ -6,6 +6,29 @@ class Brain():
 
         self.vision = vision
         self.player = player
+    
+    # Check if selected move is valid based on stats
+    def move_check(self, move):
+        
+        x = self.player.position.x
+        y = self.player.position.y      # gets current tile location
+
+        # adjusts location based on move
+        if move == "East":
+            x += 1
+        elif move == "North":
+            y -= 1
+        elif move == "South":
+            y += 1
+        else:
+            return False
+
+        terrain = self.vision.ter_list[x][y]    # gets terrain of tile being moved to
+
+        # checks stats with movement costs
+        return (self.player.current_strength >= terrain.movement_cost
+                and self.player.current_food >= terrain.food_cost
+                and self.player.current_water >= terrain.water_cost)
 
     # The Brain will change the current
     # position of the player
@@ -92,7 +115,7 @@ class Survival(Brain):
         
         # Check if low on strength or the best
         # move is to rest
-        if(self.player.current_strength < low_stat or best_move == "Rest"):
+        if(self.player.current_strength < low_stat or best_move == "Rest" or not self.move_check(best_move)):
 
             # Then rest in the current square
             print("Player rested!")
