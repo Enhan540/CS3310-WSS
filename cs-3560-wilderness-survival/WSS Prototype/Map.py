@@ -32,10 +32,6 @@ class Map():
         # height
         middle = math.floor(self.height / 2)
         player_position = Position(0, middle)
-
-        # Create the vision based on the terrain list
-        if(vision):
-            vision = vision(ter_list)
             
         # Create the player and assign its position in
         # the map
@@ -43,6 +39,12 @@ class Map():
                              current_strength, current_water,
                              current_food, player_position,
                              brain=brain, vision=vision)
+
+        # Connect the player to the brain
+        brain.player = self.player
+
+        # Connect the player to the vision
+        vision.player = self.player
 
         # The map is going to contain a list of
         # terrains
@@ -85,7 +87,7 @@ class Map():
 
         # We have width - 1 because we start from
         # index 0
-        if(self.player.x == (self.width - 1)):
+        if(self.player.position.x == (self.width - 1)):
 
             # If the player made it to the end,
             # then return true

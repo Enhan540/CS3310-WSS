@@ -1,0 +1,120 @@
+class Brain():
+
+    def __init__(self, vision, player=None):
+
+        self.vision = vision
+        self.player = player
+
+    # The Brain will change the current
+    # position of the player
+    def move_player(self, move):
+
+        # The move is east, then
+        # move east
+        if(move == "East"):
+
+           self.player.position.x += 1
+        
+        # If move is north, then 
+        # move north
+        elif(move == "North"):
+
+            self.player.position.y -= 1
+
+        # If move is south, then
+        # move south
+        elif(move == "South"):
+
+            self.player.position.y += 1
+
+        # As it enters the square
+        # reduce the cost
+        new_terrain = self.vision.ter_list[self.player.position.y][self.player.position.x]
+
+        self.player.deduct_cost(new_terrain)
+
+        # Also, as player enters, add the
+        # bonuses of the terrain to
+        # the player
+
+        # Add food bonus
+        new_terrain.item_bonus[0].add_food_bonus(self.player)
+
+        # Add water bonus
+        new_terrain.item_bonus[1].add_water_bonus(self.player)
+
+        # Add gold bonus
+        new_terrain.item_bonus[2].add_gold_bonus(self.player)
+
+class Survival(Brain):
+
+    def __init__(self, vision):
+
+        super().__init__(vision)
+
+    def make_move(self):
+
+        # Right now, take the
+        # easiest path
+        best_move = self.vision.easiest_path()
+        print(best_move)
+        # Assign low stat
+        low_stat = 15
+
+        # Check if low on food
+        if(self.player.current_food < low_stat):
+
+            # Find the closest food
+            best_move = self.vision.closest_food()
+
+            # The best move is "None". Find the
+            # the second best
+            if(best_move == "None"):
+                best_move = self.vision.second_closest_food()
+
+            # If still None, then return "East"
+            if(best_move == "None"):
+                best_move = "East"
+
+        # Check if low on water
+        if(self.player.current_water < low_stat):
+
+            best_move = self.vision.closest_water()
+
+            if(best_move == "None"):
+                best_move = self.vision.second_closest_water()
+            
+            if(best_move == "None"):
+                best_move = "East"
+        
+        # Check if low on strength or the best
+        # move is to rest
+        if(self.player.current_strength < low_stat or best_move == "Rest"):
+
+            # Then rest in the current square
+            print("Player rested!")
+
+            # Reduce water and and food based on
+            # current position of the terrain
+            self.player.current_food -= self.vision.ter_list[self.player.position.y][self.player.position.x].item_bonus[0].food_bonus
+
+            if(self.player.current_food < 0):
+                self.player.current_food = 0
+
+            self.player.current_water -= self.vision.ter_list[self.player.position.y][self.player.position.x].item_bonus[1].water_bonus
+            
+            if(self.player.current_water < 0):
+                self.player.current_food = 0
+
+            # Gain strength; adjust however you want
+            strength = 7
+
+            self.player.current_strength += strength
+
+            if(self.player.current_strength > self.player.max_strength):
+                self.player.current_strength = self.player.max_strength
+
+            return
+
+        self.move_player(best_move)
+        return

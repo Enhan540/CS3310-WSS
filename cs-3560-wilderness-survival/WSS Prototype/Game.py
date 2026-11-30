@@ -2,6 +2,8 @@ from Map import Map
 import Terrain
 from Difficulty import Difficulty
 import random
+import Vision
+import Brain
 
 # Continuously, ask the user for the difficulty
 while(True):
@@ -52,8 +54,59 @@ for i in range(height):
         else:
             ter_list[i][j] = (Terrain.Mountain(difficulty))
 
+# Ask the user for the vision
+# vision = input("What kind of vision should the player have? "
+#                 "(Cautious): ")
+
+# Ask the user for the brain
+# brain = input("What kind of brain should the player have? "
+#                 "(Survival): ")
+
+# Create the vision sample
+vision = Vision.Cautious(ter_list)
+
+# Create brain sample
+brain = Brain.Survival(vision)
+
 # Assign the map
-wss_map = Map(width, height, ter_list=ter_list)
+wss_map = Map(width, height, brain=brain, vision=vision, ter_list=ter_list)
 
-wss_map.generate_map()
+# Continously go through the loop
+while(True):
 
+    # Generate the map
+    wss_map.generate_map()
+
+    # Create the player's field vision
+    wss_map.player.vision.create_field_vision()
+
+    # Print out the player's status
+    wss_map.player.status()
+
+    # Ask the user first if they want to continue
+    user_input = str(input("Continue? (y/n): "))
+
+    if(user_input == "n"):
+        wss_map.player.vision.reset_field_vision()
+        break
+    elif(user_input == "y"):
+        pass
+    else:
+        continue
+
+    # Let the player move
+    wss_map.player.brain.make_move()
+
+    # Reset the field vision
+    wss_map.player.vision.reset_field_vision()
+
+    # Check if the player made it to
+    # the other side
+    if(wss_map.check_win_condition()):
+
+        wss_map.generate_map()
+        print("Player made it to the West!")
+        break
+
+# Game ends
+print("Game ends!")

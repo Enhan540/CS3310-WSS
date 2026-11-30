@@ -19,8 +19,16 @@ class Player():
     def deduct_cost(self, terrain):
 
         self.current_strength -= terrain.movement_cost
+        if(self.current_strength < 0):
+            self.current_strength = 0
+
         self.current_water -= terrain.water_cost
+        if(self.current_water < 0):
+            self.current_water = 0
+
         self.current_food -= terrain.food_cost
+        if(self.current_food < 0):
+            self.current_food = 0
 
     # Print out what the player looks like
     def render(self):
