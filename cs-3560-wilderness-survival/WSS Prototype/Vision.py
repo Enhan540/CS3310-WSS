@@ -1,0 +1,455 @@
+from Path import Path
+
+class Vision():
+
+    def __init__(self, terrain_list=None, player=None):
+
+        self.ter_list = terrain_list
+        self.player = player
+
+    def closestFood(): 
+        pass
+
+    def closestWater(): 
+        pass
+
+    def closestGold(): 
+        pass
+
+    def closestTrader(): 
+        pass
+
+    def easiestPath(): 
+        pass
+
+    def secondClosestFood(): 
+        pass
+
+    def secondClosestWater(): 
+        pass
+
+    def secondClosestGold(): 
+        pass
+
+    def secondClosestTrader(): 
+        pass 
+
+class Cautious(Vision):
+
+    def __init__(self, terrain_list=None):
+
+        super().__init__(terrain_list)
+
+        # Set up the vision.
+        self.field_vision = []
+
+    def create_field_vision(self):
+
+        # Add North
+        try:
+            if(self.player.position.y - 1 < 0):
+
+                # Prevent the negative value from going around
+                raise IndexError()
+            
+            self.field_vision.append((self.ter_list[self.player.position.y - 1][self.player.position.x], "North"))
+        except:
+            pass
+
+        # Add East
+        try:            
+            self.field_vision.append((self.ter_list[self.player.position.y][self.player.position.x + 1], "East"))
+        except:
+            pass
+
+        # Add South
+        try:
+            self.field_vision.append((self.ter_list[self.player.position.y + 1][self.player.position.x], "South"))
+        except:
+            pass
+
+    def reset_field_vision(self):
+
+        self.field_vision = []
+
+    # This should return a move: String
+    def closest_food(self): 
+
+        # In this field vision, there
+        # are multiple squares with
+        # food and the same distance.
+        # Therefore, take the smallest
+        # movement cost. If they are
+        # still equal, then pick East
+        smallest_cost = float("inf")
+
+        # Save the best move with
+        # the smallest cost
+        best_move = "None"
+
+        # Check the vision's terrain's
+        # food bonus
+        for terrain, move in self.field_vision:  
+
+            # Check if food is repeating
+            # 0 = Food, 1 = Water, 2 =
+            # Gold
+            if(terrain.item_bonus[0].repeating):
+
+                # If it is, then we can move
+                # into this terrain
+
+                # Check terrain's movement cost
+                if(terrain.movement_cost < smallest_cost):
+
+                    # If it is less than the
+                    # smallest cost, then this
+                    # is the best terrain in 
+                    # this vision and the best
+                    # move
+                    smallest_cost = terrain.movement_cost
+                    best_move = move
+
+                # Check if the terrain's movement cost
+                # and the smallest cost are equal and
+                # it is "East", then save the best move
+                elif(terrain.movement_cost == smallest_cost
+                    and move == "East"):
+                    best_move = move
+
+            # Else if the bonus item is not repeating, then
+            # it can only receive the item one time
+            elif(terrain.item_bonus[0].one_time):
+
+                # If this is still true, then we can move
+                # into this terrain
+
+                # Check terrain's movement cost
+                if(terrain.movement_cost < smallest_cost):
+                
+                    # If it is less than the
+                    # smallest cost, then this
+                    # is the best terrain
+                    smallest_cost = terrain.movement_cost
+                    best_move = move
+
+                # Check if the terrain's movement cost
+                # and the smallest cost are equal and
+                # it is "East", then save the best move
+                elif(terrain.movement_cost == smallest_cost
+                    and move == "East"):
+                    best_move = move
+
+            # If the item bonus in this terrain is not
+            # repeating and has already been consumed once,
+            # then it can no longer provide any food and
+            # should ignore this terrain even if it has
+            # the smallest movement cost
+            else:
+                pass
+
+        # Check if the player has enough movement
+        for terrain, move in self.field_vision:
+
+            # Find the terrain with the best move
+            # and if the movement cost of the terrain
+            # is better than the player's current
+            # strength, then return "Rest"
+            if(move == best_move and terrain.movement_cost > self.player.current_strength):
+                return "Rest"
+
+
+        # Return the best move. If the best move is "None",
+        # then find the other best movement
+        return best_move
+
+
+    def closest_water(self): 
+
+        smallest_cost = float("inf")
+        best_move = "None"
+
+        for terrain, move in self.field_vision:  
+
+            if(terrain.item_bonus[1].repeating):
+
+                if(terrain.movement_cost < smallest_cost):
+
+                    smallest_cost = terrain.movement_cost
+                    best_move = move
+
+                elif(terrain.movement_cost == smallest_cost
+                    and move == "East"):
+                    best_move = move
+
+            elif(terrain.item_bonus[1].one_time):
+
+                if(terrain.movement_cost < smallest_cost):
+                
+                    smallest_cost = terrain.movement_cost
+                    best_move = move
+
+                elif(terrain.movement_cost == smallest_cost
+                    and move == "East"):
+                    best_move = move
+
+            else:
+                pass
+
+        for terrain, move in self.field_vision:
+            if(move == best_move and terrain.movement_cost > self.player.current_strength):
+                return "Rest"
+            
+        return best_move
+
+    def closest_gold(self): 
+
+        smallest_cost = float("inf")
+        best_move = "None"
+
+        for terrain, move in self.field_vision:  
+
+            if(terrain.item_bonus[2].repeating):
+
+                if(terrain.movement_cost < smallest_cost):
+
+                    smallest_cost = terrain.movement_cost
+                    best_move = move
+
+                elif(terrain.movement_cost == smallest_cost
+                    and move == "East"):
+                    best_move = move
+
+            elif(terrain.item_bonus[2].one_time):
+
+                if(terrain.movement_cost < smallest_cost):
+                
+                    smallest_cost = terrain.movement_cost
+                    best_move = move
+
+                elif(terrain.movement_cost == smallest_cost
+                    and move == "East"):
+                    best_move = move
+
+            else:
+                pass
+
+        for terrain, move in self.field_vision:
+            if(move == best_move and terrain.movement_cost > self.player.current_strength):
+                return "Rest"
+            
+        return best_move
+
+    def closestTrader(): 
+        pass
+
+    def easiest_path(self): 
+
+        # This is the same deal as the closest food
+        # but we don't look at the item but rather
+        # the terrain itself
+        smallest_cost = float("inf")
+        best_move = "None"
+
+        for terrain, move in self.field_vision:  
+
+            if(terrain.movement_cost < smallest_cost):
+
+                smallest_cost = terrain.movement_cost
+                best_move = move
+
+        for terrain, move in self.field_vision:
+            if(move == best_move and terrain.movement_cost > self.player.current_strength):
+                return "Rest"
+
+        return best_move
+
+    def second_closest_food(self): 
+
+        # In this field vision, prioritize
+        # going east
+        best_move = "East"
+        smallest_cost = float("inf")
+
+        for terrain, move in self.field_vision:
+
+            # Check if Terrain is East
+            if(move == best_move):
+
+                # Check if the terrain
+                # has repeating or one time
+                if(terrain.item_bonus[0].repeating):
+
+                    # If repeating, then 
+                    # move east
+                    return best_move
+                
+                # One time is still not consumed, then
+                # move east
+                elif(terrain.item_bonus[0].one_time):
+
+                    return best_move
+
+        # If east does not have available food
+        # then find the smallest movement cost
+        
+        # This is the same code as closest_food()
+        for terrain, move in self.field_vision:  
+
+            if(terrain.item_bonus[0].repeating):
+
+                if(terrain.movement_cost < smallest_cost):
+
+                    smallest_cost = terrain.movement_cost
+                    best_move = move
+
+                elif(terrain.movement_cost == smallest_cost
+                    and move == "East"):
+                    best_move = move
+
+            elif(terrain.item_bonus[0].one_time):
+
+                if(terrain.movement_cost < smallest_cost):
+                
+                    smallest_cost = terrain.movement_cost
+                    best_move = move
+
+                elif(terrain.movement_cost == smallest_cost
+                    and move == "East"):
+                    best_move = move
+
+            else:
+                pass
+
+        # If strength is insufficient, then rest
+        for terrain, move in self.field_vision:
+            if(move == best_move and terrain.movement_cost > self.player.current_strength):
+                return "Rest"
+            
+        return best_move
+
+
+    def second_closest_water(self): 
+
+        best_move = "East"
+        smallest_cost = float("inf")
+
+        for terrain, move in self.field_vision:
+
+            # Check if Terrain is East
+            if(move == best_move):
+
+                # Check if the terrain
+                # has repeating or one time
+                if(terrain.item_bonus[1].repeating):
+
+                    # If repeating, then 
+                    # move east
+                    return best_move
+                
+                # One time is still not consumed, then
+                # move east
+                elif(terrain.item_bonus[1].one_time):
+
+                    return best_move
+
+        # If east does not have available food
+        # then find the smallest movement cost
+        
+        # This is the same code as closest_food()
+        for terrain, move in self.field_vision:  
+
+            if(terrain.item_bonus[1].repeating):
+
+                if(terrain.movement_cost < smallest_cost):
+
+                    smallest_cost = terrain.movement_cost
+                    best_move = move
+
+                elif(terrain.movement_cost == smallest_cost
+                    and move == "East"):
+                    best_move = move
+
+            elif(terrain.item_bonus[1].one_time):
+
+                if(terrain.movement_cost < smallest_cost):
+                
+                    smallest_cost = terrain.movement_cost
+                    best_move = move
+
+                elif(terrain.movement_cost == smallest_cost
+                    and move == "East"):
+                    best_move = move
+
+            else:
+                pass
+
+        for terrain, move in self.field_vision:
+            if(move == best_move and terrain.movement_cost > self.player.current_strength):
+                return "Rest"
+            
+        return best_move
+
+    def second_closest_gold(self): 
+
+        best_move = "East"
+        smallest_cost = float("inf")
+
+        for terrain, move in self.field_vision:
+
+            # Check if Terrain is East
+            if(move == best_move):
+
+                # Check if the terrain
+                # has repeating or one time
+                if(terrain.item_bonus[2].repeating):
+
+                    # If repeating, then 
+                    # move east
+                    return best_move
+                
+                # One time is still not consumed, then
+                # move east
+                elif(terrain.item_bonus[2].one_time):
+
+                    return best_move
+
+        # If east does not have available food
+        # then find the smallest movement cost
+        
+        # This is the same code as closest_food()
+        for terrain, move in self.field_vision:  
+
+            if(terrain.item_bonus[2].repeating):
+
+                if(terrain.movement_cost < smallest_cost):
+
+                    smallest_cost = terrain.movement_cost
+                    best_move = move
+
+                elif(terrain.movement_cost == smallest_cost
+                    and move == "East"):
+                    best_move = move
+
+            elif(terrain.item_bonus[2].one_time):
+
+                if(terrain.movement_cost < smallest_cost):
+                
+                    smallest_cost = terrain.movement_cost
+                    best_move = move
+
+                elif(terrain.movement_cost == smallest_cost
+                    and move == "East"):
+                    best_move = move
+
+            else:
+                pass
+
+        for terrain, move in self.field_vision:
+            if(move == best_move and terrain.movement_cost > self.player.current_strength):
+                return "Rest"
+            
+        return best_move
+
+    def secondClosestTrader(): 
+        pass 
