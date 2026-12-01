@@ -1,0 +1,171 @@
+[gd_scene format=3 uid="uid://cf1wjpgmi044c"]
+
+[ext_resource type="LabelSettings" uid="uid://cpskktg4jspab" path="res://Scenes/menuTitleSettings.tres" id="1_4geyq"]
+[ext_resource type="Theme" uid="uid://cu7vd1i1txp12" path="res://Assets/menuButtonTheme.tres" id="2_i44u3"]
+[ext_resource type="FontFile" uid="uid://dv87l6omv2w4g" path="res://Assets/PressStart2P-Regular.ttf" id="2_lhmql"]
+[ext_resource type="Script" uid="uid://bulugbu38bx2e" path="res://Scripts/settings_menu.gd" id="4_aaqfp"]
+
+[node name="Settings" type="Control" unique_id=70272530]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("4_aaqfp")
+
+[node name="ColorRect" type="ColorRect" parent="." unique_id=677467037]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Title" type="Label" parent="." unique_id=196503791]
+layout_mode = 1
+anchors_preset = 14
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_top = -118.0
+offset_bottom = -83.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "SETTINGS"
+label_settings = ExtResource("1_4geyq")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=489465764]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -68.0
+offset_top = -211.0
+offset_right = 68.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="MapSize" type="VBoxContainer" parent="VBoxContainer" unique_id=2092282541]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="VBoxContainer/MapSize" unique_id=607218192]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_fonts/font = ExtResource("2_lhmql")
+theme_override_font_sizes/font_size = 10
+text = "MAP SIZE"
+horizontal_alignment = 1
+
+[node name="HBoxContainer" type="HBoxContainer" parent="VBoxContainer/MapSize" unique_id=781169904]
+layout_mode = 2
+alignment = 1
+
+[node name="Width" type="SpinBox" parent="VBoxContainer/MapSize/HBoxContainer" unique_id=1356405945]
+layout_mode = 2
+theme = ExtResource("2_i44u3")
+min_value = 10.0
+max_value = 200.0
+value = 10.0
+alignment = 1
+
+[node name="Height" type="SpinBox" parent="VBoxContainer/MapSize/HBoxContainer" unique_id=1594032663]
+layout_mode = 2
+theme = ExtResource("2_i44u3")
+min_value = 10.0
+max_value = 200.0
+value = 10.0
+alignment = 1
+
+[node name="DifficultyLabel" type="Label" parent="VBoxContainer" unique_id=1244944033]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_fonts/font = ExtResource("2_lhmql")
+theme_override_font_sizes/font_size = 10
+text = "DIFFICULTY"
+horizontal_alignment = 1
+
+[node name="Difficulty" type="OptionButton" parent="VBoxContainer" unique_id=1474352979]
+layout_mode = 2
+theme = ExtResource("2_i44u3")
+selected = 0
+item_count = 4
+popup/item_0/text = "Easy"
+popup/item_0/id = 0
+popup/item_1/text = "Normal"
+popup/item_1/id = 1
+popup/item_2/text = "Medium"
+popup/item_2/id = 2
+popup/item_3/text = "Hard"
+popup/item_3/id = 3
+
+[node name="VisionLabel" type="Label" parent="VBoxContainer" unique_id=2129450200]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_fonts/font = ExtResource("2_lhmql")
+theme_override_font_sizes/font_size = 10
+text = "VISION"
+horizontal_alignment = 1
+
+[node name="Vision" type="OptionButton" parent="VBoxContainer" unique_id=475720016]
+layout_mode = 2
+theme = ExtResource("2_i44u3")
+selected = 0
+item_count = 4
+popup/item_0/text = "Cautious"
+popup/item_0/id = 0
+popup/item_1/text = "Keen-Eyed"
+popup/item_1/id = 1
+popup/item_2/text = "Far-Sight"
+popup/item_2/id = 2
+popup/item_3/text = "Focused"
+popup/item_3/id = 3
+
+[node name="BrainLabel" type="Label" parent="VBoxContainer" unique_id=1674374020]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_fonts/font = ExtResource("2_lhmql")
+theme_override_font_sizes/font_size = 10
+text = "BRAIN"
+horizontal_alignment = 1
+
+[node name="Brain" type="OptionButton" parent="VBoxContainer" unique_id=444864172]
+layout_mode = 2
+theme = ExtResource("2_i44u3")
+selected = 0
+item_count = 3
+popup/item_0/text = "Greedy"
+popup/item_0/id = 0
+popup/item_1/text = "Survival"
+popup/item_1/id = 1
+popup/item_2/text = "Random"
+popup/item_2/id = 2
+
+[node name="Exit" type="Button" parent="." unique_id=2080555168]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -55.0
+offset_top = -26.0
+offset_right = -13.0
+offset_bottom = -14.0
+grow_horizontal = 0
+grow_vertical = 0
+theme = ExtResource("2_i44u3")
+text = "EXIT"
+
+[connection signal="value_changed" from="VBoxContainer/MapSize/HBoxContainer/Width" to="." method="_on_width_value_changed"]
+[connection signal="value_changed" from="VBoxContainer/MapSize/HBoxContainer/Height" to="." method="_on_height_value_changed"]
+[connection signal="item_selected" from="VBoxContainer/Difficulty" to="." method="_on_difficulty_item_selected"]
+[connection signal="item_selected" from="VBoxContainer/Vision" to="." method="_on_vision_item_selected"]
+[connection signal="item_selected" from="VBoxContainer/Brain" to="." method="_on_brain_item_selected"]
+[connection signal="pressed" from="Exit" to="." method="_on_exit_pressed"]

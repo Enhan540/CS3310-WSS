@@ -1,0 +1,66 @@
+[gd_resource type="Theme" format=3 uid="uid://cu7vd1i1txp12"]
+
+[ext_resource type="FontFile" uid="uid://dv87l6omv2w4g" path="res://Assets/PressStart2P-Regular.ttf" id="1_6via0"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_fcnqv"]
+bg_color = Color(0, 0, 0, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 1, 1, 1)
+corner_detail = 10
+expand_margin_left = 5.0
+expand_margin_top = 5.0
+expand_margin_right = 5.0
+expand_margin_bottom = 5.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_d0u6y"]
+bg_color = Color(1, 1, 1, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0, 0, 0, 1)
+corner_detail = 10
+expand_margin_left = 5.0
+expand_margin_top = 5.0
+expand_margin_right = 5.0
+expand_margin_bottom = 5.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_e1uhq"]
+bg_color = Color(1, 1, 1, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0, 0, 0, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_g4v7s"]
+bg_color = Color(1, 1, 1, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0, 0, 0, 1)
+corner_detail = 10
+
+[resource]
+default_font = ExtResource("1_6via0")
+default_font_size = 10
+Button/colors/font_color = Color(0, 0, 0, 1)
+Button/colors/font_hover_color = Color(0.09809845, 0.09809854, 0.098098494, 1)
+Button/colors/font_hover_pressed_color = Color(0.09803922, 0.09803922, 0.09803922, 1)
+Button/colors/font_pressed_color = Color(0.09803922, 0.09803922, 0.09803922, 1)
+Button/fonts/font = ExtResource("1_6via0")
+Button/styles/hover = SubResource("StyleBoxFlat_fcnqv")
+Button/styles/normal = SubResource("StyleBoxFlat_d0u6y")
+LineEdit/colors/font_color = Color(0, 0, 0, 1)
+LineEdit/styles/normal = SubResource("StyleBoxFlat_e1uhq")
+MenuButton/colors/font_disabled_color = Color(0, 0, 0, 0.3019608)
+MenuButton/styles/normal = SubResource("StyleBoxFlat_g4v7s")
+SpinBox/colors/down_disabled_icon_modulate = Color(0, 0, 0, 1)
+SpinBox/colors/down_hover_icon_modulate = Color(0, 0, 0, 1)
+SpinBox/colors/down_icon_modulate = Color(0, 0, 0, 1)
+SpinBox/colors/up_disabled_icon_modulate = Color(0, 0, 0, 1)
+SpinBox/colors/up_icon_modulate = Color(0, 0, 0, 1)

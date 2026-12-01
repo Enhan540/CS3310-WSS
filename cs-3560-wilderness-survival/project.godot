@@ -11,8 +11,13 @@ config_version=5
 [application]
 
 config/name="CS3560WildernessSurvival"
+run/main_scene="uid://cpx3yrx72us0k"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
+
+[autoload]
+
+GameManager="*uid://cff0tn1paqmjg"
 
 [display]
 
