@@ -1,0 +1,71 @@
+[gd_scene format=3 uid="uid://botxijohc0gsp"]
+
+[ext_resource type="LabelSettings" uid="uid://cpskktg4jspab" path="res://Assets/menuTitleSettings.tres" id="1_b7003"]
+[ext_resource type="Script" uid="uid://c5t7hi3ywj7rn" path="res://Scripts/game_over.gd" id="1_frso8"]
+[ext_resource type="Theme" uid="uid://cu7vd1i1txp12" path="res://Assets/menuButtonTheme.tres" id="2_frso8"]
+
+[node name="GameOver" type="Control" unique_id=1243075805]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_frso8")
+
+[node name="ColorRect" type="ColorRect" parent="." unique_id=368334883]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Label" type="Label" parent="." unique_id=449433225]
+layout_mode = 1
+anchors_preset = 14
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_top = -121.0
+offset_bottom = 8.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "GAME OVER"
+label_settings = ExtResource("1_b7003")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=273365306]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -26.0
+offset_top = -136.0
+offset_right = 26.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_constants/separation = 15
+alignment = 1
+
+[node name="Retry" type="Button" parent="VBoxContainer" unique_id=1056842552]
+layout_mode = 2
+theme = ExtResource("2_frso8")
+text = "RETRY"
+
+[node name="Back" type="Button" parent="VBoxContainer" unique_id=1939424840]
+layout_mode = 2
+theme = ExtResource("2_frso8")
+text = "MENU"
+
+[node name="Quit" type="Button" parent="VBoxContainer" unique_id=1163822651]
+layout_mode = 2
+theme = ExtResource("2_frso8")
+text = "QUIT"
+
+[connection signal="pressed" from="VBoxContainer/Retry" to="." method="_on_retry_pressed"]
+[connection signal="pressed" from="VBoxContainer/Back" to="." method="_on_back_pressed"]
+[connection signal="pressed" from="VBoxContainer/Quit" to="." method="_on_quit_pressed"]

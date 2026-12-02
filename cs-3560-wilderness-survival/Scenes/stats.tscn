@@ -1,0 +1,41 @@
+[gd_scene format=3 uid="uid://otq8c16jie6l"]
+
+[ext_resource type="LabelSettings" uid="uid://ckx7hxfn8ciyp" path="res://Assets/stats.tres" id="1_elwjw"]
+
+[node name="Stats" type="CanvasLayer" unique_id=634393450]
+
+[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=857249609]
+offset_left = 7.0
+offset_right = 117.0
+offset_bottom = 73.0
+alignment = 1
+
+[node name="Strength" type="Label" parent="VBoxContainer" unique_id=738303024]
+layout_mode = 2
+text = "STRENGTH: "
+label_settings = ExtResource("1_elwjw")
+
+[node name="Water" type="Label" parent="VBoxContainer" unique_id=2082937934]
+layout_mode = 2
+text = "WATER: "
+label_settings = ExtResource("1_elwjw")
+
+[node name="Food" type="Label" parent="VBoxContainer" unique_id=1154647674]
+layout_mode = 2
+text = "FOOD: "
+label_settings = ExtResource("1_elwjw")
+
+[node name="Gold" type="Label" parent="VBoxContainer" unique_id=1880756667]
+layout_mode = 2
+text = "GOLD:"
+label_settings = ExtResource("1_elwjw")
+
+[node name="PositionX" type="Label" parent="VBoxContainer" unique_id=1515287730]
+layout_mode = 2
+text = "X: "
+label_settings = ExtResource("1_elwjw")
+
+[node name="PositionY" type="Label" parent="VBoxContainer" unique_id=1978906350]
+layout_mode = 2
+text = "Y: "
+label_settings = ExtResource("1_elwjw")

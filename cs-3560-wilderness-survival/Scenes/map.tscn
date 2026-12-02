@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://bbovkx37wids5"]
+
+[ext_resource type="TileSet" uid="uid://cl7xgo1uqi0e2" path="res://Assets/terrains.tres" id="1_ci6au"]
+[ext_resource type="Script" uid="uid://dw2xbc3gwhepn" path="res://Scripts/map.gd" id="2_26yhd"]
+
+[node name="Map" type="Node2D" unique_id=1430810478]
+script = ExtResource("2_26yhd")
+
+[node name="TileMapLayer" type="TileMapLayer" parent="." unique_id=2077627187]
+tile_set = ExtResource("1_ci6au")

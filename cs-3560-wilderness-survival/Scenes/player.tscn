@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://dw07bwjs2y8qm"]
 
+[ext_resource type="Script" uid="uid://btnqvdwp1sjv3" path="res://Scripts/player.gd" id="1_cvnsp"]
 [ext_resource type="Texture2D" uid="uid://cdnonscdiqacs" path="res://Assets/Player.png" id="1_v0iea"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_cvnsp"]
@@ -97,14 +98,11 @@ animations = [{
 "speed": 5.0
 }]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_yf5fn"]
-size = Vector2(4, 8)
-
-[node name="Player" type="CharacterBody2D" unique_id=722476860]
+[node name="Player" type="Node2D" unique_id=332703515]
+script = ExtResource("1_cvnsp")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1815201374]
+scale = Vector2(2, 2)
 sprite_frames = SubResource("SpriteFrames_yf5fn")
-animation = &"death"
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1709800088]
-shape = SubResource("RectangleShape2D_yf5fn")
+animation = &"idle"
+autoplay = "idle"
