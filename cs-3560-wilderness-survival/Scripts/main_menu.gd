@@ -3,7 +3,7 @@ extends Control
 # PLAY PRESSED
 #	play the game (depends on settings)
 func _on_play_pressed() -> void:
-	get_tree().change_scene_to_file("res://Scenes/Menus/main_game.tscn")
+	get_tree().change_scene_to_file("res://Scenes/main_game.tscn")
 
 # SETTINGS PRESSED
 #	go to settings menu

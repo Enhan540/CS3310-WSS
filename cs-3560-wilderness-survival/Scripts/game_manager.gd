@@ -1,14 +1,16 @@
 extends Node
 
-var map_width
-var map_height
-var difficulty
-var vision
-var brain
+# SETTINGS
+var map_size: Vector2i = Vector2i(10, 10)
+var map_width: int = 10
+var map_height: int = 10
+var difficulty: int = 1
+var vision: int = 0
+var brain: int = 0
 
-func _ready() -> void:
-	map_width = 10
-	map_height = 10
-	difficulty = 1
-	vision = 0
-	brain = 0
+# PLAYER STATS
+var current_strength: int
+var current_food: int
+var current_water: int
+var current_gold: int
+var current_position: Vector2i

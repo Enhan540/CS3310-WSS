@@ -1,0 +1,9 @@
+[gd_resource type="LabelSettings" format=3 uid="uid://ckx7hxfn8ciyp"]
+
+[ext_resource type="FontFile" uid="uid://dv87l6omv2w4g" path="res://Assets/PressStart2P-Regular.ttf" id="1_e0c7m"]
+
+[resource]
+font = ExtResource("1_e0c7m")
+font_size = 7
+outline_size = 3
+outline_color = Color(0, 0, 0, 1)
