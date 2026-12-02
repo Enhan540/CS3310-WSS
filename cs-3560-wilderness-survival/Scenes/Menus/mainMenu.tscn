@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://xpigmgyrmrow" path="res://Scripts/main_menu.gd" id="1_b7htb"]
 [ext_resource type="Theme" uid="uid://cu7vd1i1txp12" path="res://Assets/menuButtonTheme.tres" id="2_5pknu"]
-[ext_resource type="LabelSettings" uid="uid://cpskktg4jspab" path="res://Scenes/menuTitleSettings.tres" id="2_b7htb"]
+[ext_resource type="LabelSettings" uid="uid://cpskktg4jspab" path="res://Assets/menuTitleSettings.tres" id="2_b7htb"]
 
 [node name="MainMenu" type="Control" unique_id=954994419]
 layout_mode = 3
