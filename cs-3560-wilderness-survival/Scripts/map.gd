@@ -3,8 +3,13 @@ extends Node2D
 
 @onready var map: TileMapLayer = $TileMapLayer
 
+# Dimensions
 var width: int = 10
 var height: int = 10
+
+# Difficulty
+var level := GameManager.difficulty
+var difficulty := Difficulty.new(level)
 
 # READY
 #	sets width and height of the map
@@ -24,8 +29,23 @@ func generate_map() -> void:
 			# tile source id
 			var source_id = 0
 			# atlas coordinates in tile map texture
-			var atlas_coords = Vector2i(randi_range(1, 5), 0)
+			var atlas_coords = Vector2i(choose_terrain(difficulty.multiplier), 0)
 			map.set_cell(coords, source_id, atlas_coords)
+
+# CHOOSE TERRAIN
+#	Random probability for the map
+func choose_terrain(multiplier: float):
+	var r := randf()
+	if r > 0.55 * multiplier:
+		return 1
+	elif r > 0.50 * multiplier:
+		return 2
+	elif r > 0.45 * multiplier:
+		return 5
+	elif r > 0.40 * multiplier:
+		return 4
+	else:
+		return 3
 
 # IS IN BOUNDS
 #	checks if coordinates are within bounds

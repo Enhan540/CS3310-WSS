@@ -1,12 +1,24 @@
 class_name Vision
 extends RefCounted
 
-var ter_list
+var game_map: Map
 var player: Player
+var claimed_food: Dictionary = {}
+var claimed_water: Dictionary = {}
+var claimed_gold: Dictionary = {}
 
-func _init(p_terrain_list = null, p_player: Player = null) -> void:
-	ter_list = p_terrain_list
+func _init(p_map: Map = null, p_player: Player = null) -> void:
+	game_map = p_map
 	player = p_player
+
+func mark_claimed(pos: Vector2i, bonus_type: String) -> void:
+	match bonus_type:
+		"food":
+			claimed_food[pos] = true
+		"water":
+			claimed_water[pos] = true
+		"gold":
+			claimed_gold[pos] = true
 
 func closest_food() -> String:
 	return "None"
@@ -35,131 +47,135 @@ func second_closest_gold() -> String:
 func second_closest_trader() -> String:
 	return "None"
 
-#######################################################################
-#######################################################################
 
-## VISION: CAUTIOUS ##
 class Cautious extends Vision:
-	var field_vision: Array = []
+	# Each entry is { "data": TileData, "move": String, "pos": Vector2i }
+	var field_vision: Array[Dictionary] = []
 
-	func _init(p_terrain_list = null) -> void:
-		super(p_terrain_list, null)
+	func _init(p_map: Map = null, p_player: Player = null) -> void:
+		super(p_map, p_player)
 
 	func create_field_vision() -> void:
-		var px: int = player.position.x
-		var py: int = player.position.y
-		var height: int = ter_list.size()
+		reset_field_vision()
+		if game_map == null or player == null:
+			return
 
-		# North (y - 1)
-		if py - 1 >= 0:
-			var row_n: Array = ter_list[py - 1]
-			if px >= 0 and px < row_n.size():
-				field_vision.append([row_n[px], "North"])
+		var checks: Array[Dictionary] = [
+			{ "offset": Vector2i(0, -1), "move": "North" },
+			{ "offset": Vector2i(1, 0),  "move": "East" },
+			{ "offset": Vector2i(0, 1),  "move": "South" },
+		]
 
-		# East (x + 1)
-		if py >= 0 and py < height:
-			var row_e: Array = ter_list[py]
-			if px + 1 >= 0 and px + 1 < row_e.size():
-				field_vision.append([row_e[px + 1], "East"])
-
-		# South (y + 1)
-		if py + 1 < height:
-			var row_s: Array = ter_list[py + 1]
-			if px >= 0 and px < row_s.size():
-				field_vision.append([row_s[px], "South"])
+		for entry in checks:
+			var pos: Vector2i = player.position + entry["offset"]
+			var data: TileData = game_map.get_cell_data(pos)
+			if data != null:
+				field_vision.append({
+					"data": data,
+					"move": entry["move"],
+					"pos": pos
+				})
 
 	func reset_field_vision() -> void:
-		field_vision = []
+		field_vision.clear()
 
-	func _best_by_bonus(bonus_idx: int) -> String:
+	func _has_available_bonus(entry: Dictionary, kind: String) -> bool:
+		var data: TileData = entry["data"]
+		var pos: Vector2i = entry["pos"]
+
+		match kind:
+			"food":
+				var amount := int(data.get_custom_data("food_bonus"))
+				if amount <= 0:
+					return false
+				if bool(data.get_custom_data("food_repeat")):
+					return true
+				return not claimed_food.has(pos)
+			"water":
+				var amount := int(data.get_custom_data("water_bonus"))
+				if amount <= 0:
+					return false
+				if bool(data.get_custom_data("water_repeat")):
+					return true
+				return not claimed_water.has(pos)
+			"gold":
+				var amount := int(data.get_custom_data("gold_bonus"))
+				if amount <= 0:
+					return false
+				return not claimed_gold.has(pos)
+			_:
+				return false
+
+	func _rest_if_too_weak(move: String) -> String:
+		if move == "None" or move == "Rest":
+			return move
+		for entry in field_vision:
+			if entry["move"] == move:
+				var cost := int(entry["data"].get_custom_data("movement_cost"))
+				if cost > player.current_strength:
+					return "Rest"
+		return move
+
+	func _find_cheapest_bonus_move(kind: String) -> String:
 		var smallest_cost := INF
 		var best_move := "None"
 
 		for entry in field_vision:
-			var terrain: Terrain = entry[0]
-			var move: String = entry[1]
-			var bonus = terrain.item_bonus[bonus_idx]
+			if not _has_available_bonus(entry, kind):
+				continue
+			var cost := float(entry["data"].get_custom_data("movement_cost"))
+			var move: String = entry["move"]
+			if cost < smallest_cost or (is_equal_approx(cost, smallest_cost) and move == "East"):
+				smallest_cost = cost
+				best_move = move
 
-			if bonus.repeating or bonus.one_time:
-				if terrain.movement_cost < smallest_cost:
-					smallest_cost = terrain.movement_cost
-					best_move = move
-				elif terrain.movement_cost == smallest_cost and move == "East":
-					best_move = move
+		return _rest_if_too_weak(best_move)
 
+	func _find_second_closest_bonus_move(kind: String) -> String:
 		for entry in field_vision:
-			var terrain: Terrain = entry[0]
-			var move: String = entry[1]
-			if move == best_move and terrain.movement_cost > player.current_strength:
-				return "Rest"
+			if entry["move"] == "East" and _has_available_bonus(entry, kind):
+				return _rest_if_too_weak("East")
 
-		return best_move
-
-	func _second_best_by_bonus(bonus_idx: int) -> String:
-		var best_move := "East"
 		var smallest_cost := INF
+		var best_move := "East"
 
 		for entry in field_vision:
-			var terrain: Terrain = entry[0]
-			var move: String = entry[1]
-			if move == "East":
-				var bonus = terrain.item_bonus[bonus_idx]
-				if bonus.repeating or bonus.one_time:
-					return "East"
+			if not _has_available_bonus(entry, kind):
+				continue
+			var cost := float(entry["data"].get_custom_data("movement_cost"))
+			var move: String = entry["move"]
+			if cost < smallest_cost or (is_equal_approx(cost, smallest_cost) and move == "East"):
+				smallest_cost = cost
+				best_move = move
 
-		for entry in field_vision:
-			var terrain: Terrain = entry[0]
-			var move: String = entry[1]
-			var bonus = terrain.item_bonus[bonus_idx]
-
-			if bonus.repeating or bonus.one_time:
-				if terrain.movement_cost < smallest_cost:
-					smallest_cost = terrain.movement_cost
-					best_move = move
-				elif terrain.movement_cost == smallest_cost and move == "East":
-					best_move = move
-
-		for entry in field_vision:
-			var terrain: Terrain = entry[0]
-			var move: String = entry[1]
-			if move == best_move and terrain.movement_cost > player.current_strength:
-				return "Rest"
-
-		return best_move
+		return _rest_if_too_weak(best_move)
 
 	func closest_food() -> String:
-		return _best_by_bonus(0)
+		return _find_cheapest_bonus_move("food")
 
 	func closest_water() -> String:
-		return _best_by_bonus(1)
+		return _find_cheapest_bonus_move("water")
 
 	func closest_gold() -> String:
-		return _best_by_bonus(2)
+		return _find_cheapest_bonus_move("gold")
+
+	func second_closest_food() -> String:
+		return _find_second_closest_bonus_move("food")
+
+	func second_closest_water() -> String:
+		return _find_second_closest_bonus_move("water")
+
+	func second_closest_gold() -> String:
+		return _find_second_closest_bonus_move("gold")
 
 	func easiest_path() -> String:
 		var smallest_cost := INF
 		var best_move := "None"
 
 		for entry in field_vision:
-			var terrain: Terrain = entry[0]
-			var move: String = entry[1]
-			if terrain.movement_cost < smallest_cost:
-				smallest_cost = terrain.movement_cost
-				best_move = move
+			var cost := float(entry["data"].get_custom_data("movement_cost"))
+			if cost < smallest_cost:
+				smallest_cost = cost
+				best_move = entry["move"]
 
-		for entry in field_vision:
-			var terrain: Terrain = entry[0]
-			var move: String = entry[1]
-			if move == best_move and terrain.movement_cost > player.current_strength:
-				return "Rest"
-
-		return best_move
-
-	func second_closest_food() -> String:
-		return _second_best_by_bonus(0)
-
-	func second_closest_water() -> String:
-		return _second_best_by_bonus(1)
-
-	func second_closest_gold() -> String:
-		return _second_best_by_bonus(2)
+		return _rest_if_too_weak(best_move)
