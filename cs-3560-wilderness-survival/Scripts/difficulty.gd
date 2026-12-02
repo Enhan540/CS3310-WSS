@@ -6,8 +6,8 @@ var max_strength: int
 var max_water: int
 var max_food: int
 
-func _init() -> void:
-	match GameManager.difficulty:
+func _init(id: int) -> void:
+	match id:
 		0:
 			multiplier = 0.6
 			max_strength = 150
@@ -29,6 +29,3 @@ func _init() -> void:
 			max_water = 60
 			max_food = 60
 	
-	GameManager.max_strength = max_strength
-	GameManager.max_water = max_water
-	GameManager.max_food = max_food
