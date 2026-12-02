@@ -26,3 +26,16 @@ func generate_map() -> void:
 			# atlas coordinates in tile map texture
 			var atlas_coords = Vector2i(randi_range(1, 5), 0)
 			map.set_cell(coords, source_id, atlas_coords)
+
+# IS IN BOUNDS
+#	checks if coordinates are within bounds
+#	true if in bounds | false if out of bounds
+func is_in_bounds(coords: Vector2i) -> bool:
+	return coords.x >= 0 and coords.x < width and coords.y >= 0 and coords.y < height
+
+# GET CELL DATA
+#	reads tile data if in bounds
+func get_cell_data(coords: Vector2i) -> TileData:
+	if not is_in_bounds(coords):
+		return null
+	return map.get_cell_tile_data(coords)

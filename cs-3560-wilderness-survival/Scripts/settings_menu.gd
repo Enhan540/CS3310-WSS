@@ -9,6 +9,9 @@ extends Control
 # READY
 #	set selected options
 func _ready() -> void:
+	map_width_box.value = GameManager.map_width
+	map_height_box.value = GameManager.map_height
+	GameManager.map_size = Vector2i(GameManager.map_width, GameManager.map_height)
 	difficulty_option.select(GameManager.difficulty)
 	vision_option.select(GameManager.vision)
 	brain_option.select(GameManager.brain)
