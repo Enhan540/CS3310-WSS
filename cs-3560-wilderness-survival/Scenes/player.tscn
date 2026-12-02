@@ -104,5 +104,5 @@ script = ExtResource("1_cvnsp")
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1815201374]
 scale = Vector2(2, 2)
 sprite_frames = SubResource("SpriteFrames_yf5fn")
-animation = &"idle"
+animation = &"death"
 autoplay = "idle"

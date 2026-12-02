@@ -24,6 +24,7 @@ Dialogic="*uid://ds2q0uclmolvu"
 
 directories/dch_directory={}
 directories/dtl_directory={
+"death": "res://Dialogic/Timelines/death.dtl",
 "example": "res://Dialogic/Timelines/example.dtl"
 }
 layout/style_directory={

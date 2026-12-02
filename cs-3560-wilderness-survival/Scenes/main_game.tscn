@@ -15,3 +15,5 @@ script = ExtResource("1_l756w")
 [node name="Camera2D" type="Camera2D" parent="Player" unique_id=1787114365]
 
 [node name="Stats" parent="." unique_id=634393450 instance=ExtResource("4_mgc0q")]
+
+[connection signal="stats_changed" from="Player" to="Stats" method="_on_player_stats_changed"]

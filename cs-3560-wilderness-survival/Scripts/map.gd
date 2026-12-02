@@ -11,6 +11,8 @@ var height: int = 10
 var level := GameManager.difficulty
 var difficulty := Difficulty.new(level)
 
+var tile_states: Dictionary = {}
+
 # READY
 #	sets width and height of the map
 #	calls generate map
@@ -48,14 +50,47 @@ func choose_terrain(multiplier: float):
 		return 3
 
 # IS IN BOUNDS
-#	checks if coordinates are within bounds
-#	true if in bounds | false if out of bounds
+# Checks if coordinates are within bounds
 func is_in_bounds(coords: Vector2i) -> bool:
 	return coords.x >= 0 and coords.x < width and coords.y >= 0 and coords.y < height
 
 # GET CELL DATA
-#	reads tile data if in bounds
+# Reads TileData if in bounds
 func get_cell_data(coords: Vector2i) -> TileData:
 	if not is_in_bounds(coords):
 		return null
 	return map.get_cell_tile_data(coords)
+
+# GET TILE STATE
+# Reads the per-tile state dictionary (repeating rolls & one-time availability)
+func get_tile_state(coords: Vector2i) -> Dictionary:
+	if not is_in_bounds(coords):
+		return {}
+	return tile_states.get(coords, {})
+
+# MAP TO LOCAL
+# Exposes TileMapLayer local position conversion for world entities like Player
+func map_to_local(coords: Vector2i) -> Vector2:
+	return map.map_to_local(coords)
+
+# CREATE TILE STATE
+#	
+func _create_tile_state(tile_data: TileData, diff: Difficulty) -> Dictionary:
+	if tile_data == null or diff == null:
+		return {}
+
+	var food_chance := float(tile_data.get_custom_data("food_repeat")) / diff.multiplier
+	var water_chance := float(tile_data.get_custom_data("water_repeat")) / diff.multiplier
+
+	return {
+		"terrain": str(tile_data.get_custom_data("terrain")),
+		"food_bonus": int(tile_data.get_custom_data("food_bonus")),
+		"water_bonus": int(tile_data.get_custom_data("water_bonus")),
+		"gold_bonus": int(tile_data.get_custom_data("gold_bonus")),
+		"food_repeating": randf() < food_chance,
+		"water_repeating": randf() < water_chance,
+		"gold_repeating": false,
+		"food_available": true,
+		"water_available": true,
+		"gold_available": true,
+	}

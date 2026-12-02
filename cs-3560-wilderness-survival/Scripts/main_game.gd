@@ -3,22 +3,76 @@ extends Node2D
 # ONREADY VARIABLES
 @onready var player: Node2D = $Player
 @onready var map: TileMapLayer = $Map/TileMapLayer
+@onready var world_map: Map = $Map
 
 # Difficulty
 var level := GameManager.difficulty
 var difficulty := Difficulty.new(level)
 
-# Player position
+# Player grid position and simulation objects
 var current_position: Vector2i
+var vision: Vision
+var brain: Brain
+var is_finished: bool
 
 # READY
 func _ready() -> void:
-	# Player position
-	var middle = floor(GameManager.map_height/2)
-	current_position = Vector2i(0, middle)
-	player.position = map.map_to_local(current_position)
-	
-	# Set max strength, food, and water
-	player.max_strength = difficulty.max_strength
-	player.max_food = difficulty.max_food
-	player.max_water = difficulty.max_water
+	difficulty = Difficulty.new(GameManager.difficulty)
+
+	# Initialize player stats and starting grid position
+	player.init_stats(difficulty, world_map)
+	current_position = player.current_position
+
+	# Instantiate selected Vision and Brain from GameManager
+	vision = _create_vision(GameManager.vision, world_map, player)
+	brain = _create_brain(GameManager.brain, vision, player, world_map)
+
+	# Connect simulation objects to player
+	player.vision = vision
+	player.brain = brain
+
+# UNHANDLED INPUT
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_ENTER or event.keycode == KEY_KP_ENTER:
+			step_turn()
+			get_viewport().set_input_as_handled()
+
+# STEP TURN
+# Executes a single simulation turn
+func step_turn() -> void:
+	if is_finished or player.is_dead():
+		return
+
+	vision.create_field_vision()
+	brain.make_move()
+	vision.reset_field_vision()
+
+	current_position = player.current_position
+
+	# Check win condition (reached rightmost column)
+	if current_position.x >= world_map.width - 1:
+		is_finished = true
+		print("Player made it to the East!")
+		return
+
+	# Check loss condition
+	if player.is_dead():
+		is_finished = true
+		print("Player ran out of water or food!")
+
+# CREATE VISION
+func _create_vision(vision_type: int, target_map: Map, target_player: Player) -> Vision:
+	match vision_type:
+		0:
+			return Vision.Cautious.new(target_map, target_player)
+		_:
+			return Vision.Cautious.new(target_map, target_player)
+
+# CREATE BRAIN
+func _create_brain(brain_type: int, target_vision: Vision, target_player: Player, target_map: Map) -> Brain:
+	match brain_type:
+		0:
+			return Brain.Survival.new(target_vision, target_player, target_map)
+		_:
+			return Brain.Survival.new(target_vision, target_player, target_map)
