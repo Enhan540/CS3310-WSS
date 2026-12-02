@@ -25,7 +25,12 @@ Dialogic="*uid://ds2q0uclmolvu"
 directories/dch_directory={}
 directories/dtl_directory={
 "death": "res://Dialogic/Timelines/death.dtl",
-"example": "res://Dialogic/Timelines/example.dtl"
+"east": "res://Dialogic/Timelines/east.dtl",
+"example": "res://Dialogic/Timelines/example.dtl",
+"north": "res://Dialogic/Timelines/north.dtl",
+"rest": "res://Dialogic/Timelines/rest.dtl",
+"south": "res://Dialogic/Timelines/south.dtl",
+"won": "res://Dialogic/Timelines/won.dtl"
 }
 layout/style_directory={
 "": "res://Dialogic/Styles/default.tres",

@@ -93,10 +93,7 @@ func is_dead() -> bool:
 	return current_water <= 0 or current_food <= 0
 
 func death() -> void:
-	if is_dead():
-		$AnimatedSprite2D.play("death")
-	else:
-		pass
+	$AnimatedSprite2D.play("death")
 
 # CAN CLAIM BONUS
 func _can_claim_bonus(tile_state: Dictionary, prefix: String) -> bool:

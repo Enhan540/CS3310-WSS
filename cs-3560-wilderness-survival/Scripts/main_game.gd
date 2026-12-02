@@ -53,13 +53,14 @@ func step_turn() -> void:
 	# Check win condition (reached rightmost column)
 	if current_position.x >= world_map.width - 1:
 		is_finished = true
-		print("Player made it to the East!")
+		Dialogic.start("res://Dialogic/Timelines/won.dtl")
 		return
 
 	# Check loss condition
 	if player.is_dead():
 		is_finished = true
-		print("Player ran out of water or food!")
+		player.death()
+		Dialogic.start("res://Dialogic/Timelines/death.dtl")
 
 # CREATE VISION
 func _create_vision(vision_type: int, target_map: Map, target_player: Player) -> Vision:
