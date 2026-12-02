@@ -23,8 +23,16 @@ Dialogic="*uid://ds2q0uclmolvu"
 [dialogic]
 
 directories/dch_directory={}
-directories/dtl_directory={}
-layout/style_directory={}
+directories/dtl_directory={
+"example": "res://Dialogic/Timelines/example.dtl"
+}
+layout/style_directory={
+"": "res://Dialogic/Styles/default.tres",
+"default": "res://Dialogic/Styles/default.tres"
+}
+glossary/default_case_sensitive=true
+layout/style_list=["res://Dialogic/Styles/default.tres"]
+layout/default_style="res://Dialogic/Styles/default.tres"
 
 [display]
 
@@ -40,6 +48,7 @@ enabled=PackedStringArray("res://addons/dialogic/plugin.cfg")
 
 folder_colors={
 "res://Assets/": "red",
+"res://Dialogic/": "yellow",
 "res://Scenes/": "green",
 "res://Scripts/": "blue",
 "res://addons/": "teal"
