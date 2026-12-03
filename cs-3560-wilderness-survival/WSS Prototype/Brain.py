@@ -102,8 +102,15 @@ class Survival(Brain):
 
         # Right now, take the
         # easiest path
+        
         best_move = self.vision.easiest_path()
+
+        # try going east if possible
+        if self.move_check("East"):
+            best_move = "East"
+
         print(best_move)
+
         # Assign low stat
         low_stat = 15
 
@@ -133,6 +140,15 @@ class Survival(Brain):
             
             if(best_move == "None"):
                 best_move = "East"
+
+        
+        # try another square if selected move is invalid
+        if not self.move_check(best_move):
+            for terrain, move in self.vision.field_vision:
+                if self.move_check(move):
+                    best_move = move
+                    break
+
         
         # Check if low on strength or the best
         # move is to rest
@@ -154,7 +170,7 @@ class Survival(Brain):
                 self.player.current_water = 0
 
             # Gain strength; adjust however you want
-            strength = 6
+            strength = 2
 
             self.player.current_strength += strength
 
@@ -170,7 +186,7 @@ class Survival(Brain):
 
 
 # greedy brain (looks for gold)
-class Greedy(Survival):
+class Greedy(Brain):
     def make_move(self):
         
         move = self.vision.closest_gold()
@@ -178,11 +194,11 @@ class Greedy(Survival):
         if self.move_check(move):
             self.move_player(move)
         else:
-            super().make_move()
+            Survival.make_move(self)
 
 
 # random brain (picks any random valid move)
-class Random(Survival):
+class Random(Brain):
     def make_move(self):
         
         moves = []
@@ -190,9 +206,14 @@ class Random(Survival):
         for terrain, move in self.vision.field_vision:
             if move not in moves and self.move_check(move):
                 moves.append(move)
+        
+        # allow east even if vision cannot see it
+        if self.move_check("East") and "East" not in moves:
+            moves.append("East")
+
 
         if moves:
             self.move_player(random.choice(moves))
         else:
-            super().make_move()
+            Survival.make_move(self)
 
