@@ -15,6 +15,8 @@ class Terrain():
         self.difficulty = difficulty
         self.position = position
 
+        self.trader = None
+
     # Print out what the terrain looks like
     def render(self):
         pass
