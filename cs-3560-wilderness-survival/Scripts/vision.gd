@@ -41,9 +41,9 @@ func second_closest_gold() -> String:
 func second_closest_trader() -> String:
 	return "East"
 
-
+## VISION: CAUTIOUS ##
 class Cautious extends Vision:
-	# Each item: { "coords": Vector2i, "move": String, "data": TileData, "state": Dictionary }
+	# Each entry: { "coords": Vector2i, "move": String, "data": TileData, "state": Dictionary }
 	var field_vision: Array[Dictionary] = []
 
 	func _init(p_map: Map = null, p_player: Player = null) -> void:
@@ -51,29 +51,27 @@ class Cautious extends Vision:
 
 	func create_field_vision() -> void:
 		reset_field_vision()
+		add_square(0, -1, "North")
+		add_square(1, 0, "East")
+		add_square(0, 1, "South")
+
+	func add_square(dx: int, dy: int, move: String) -> void:
 		if world_map == null or player == null:
 			return
 
-		var candidates := [
-			{ "offset": Vector2i(0, -1), "move": "North" },
-			{ "offset": Vector2i(1, 0),  "move": "East" },
-			{ "offset": Vector2i(0, 1),  "move": "South" },
-		]
+		var target := player.current_position + Vector2i(dx, dy)
+		if not world_map.is_in_bounds(target):
+			return
 
-		for entry in candidates:
-			var target: Vector2i = player.current_position + entry["offset"]
-			if not world_map.is_in_bounds(target):
-				continue
-
-			var tile_data := world_map.get_cell_data(target)
-			var tile_state := world_map.get_tile_state(target)
-			if tile_data != null and not tile_state.is_empty():
-				field_vision.append({
-					"coords": target,
-					"move": entry["move"],
-					"data": tile_data,
-					"state": tile_state,
-				})
+		var tile_data := world_map.get_cell_data(target)
+		var tile_state := world_map.get_tile_state(target)
+		if tile_data != null and not tile_state.is_empty():
+			field_vision.append({
+				"coords": target,
+				"move": move,
+				"data": tile_data,
+				"state": tile_state,
+			})
 
 	func reset_field_vision() -> void:
 		field_vision.clear()
@@ -134,9 +132,10 @@ class Cautious extends Vision:
 
 		for entry in field_vision:
 			var cost := float(_movement_cost(entry))
-			if cost < smallest_cost:
+			var move: String = entry["move"]
+			if cost < smallest_cost or (cost == smallest_cost and move == "East"):
 				smallest_cost = cost
-				best_move = entry["move"]
+				best_move = move
 
 		return _rest_if_too_weak(best_move)
 
@@ -148,3 +147,48 @@ class Cautious extends Vision:
 
 	func second_closest_gold() -> String:
 		return _second_best_resource_move("gold")
+
+## VISION: FOCUSED ##
+#	only sees North and South
+class Focused extends Cautious:
+	func _init(p_map: Map = null, p_player: Player = null) -> void:
+		super(p_map, p_player)
+
+	func create_field_vision() -> void:
+		super.create_field_vision()
+		field_vision = field_vision.filter(func(entry: Dictionary) -> bool:
+			return entry["move"] != "East"
+		)
+
+## VISION: KEEN-EYED ##
+#	Cautious + nearby diagonals and 2 tiles East
+class KeenEyed extends Cautious:
+	func _init(p_map: Map = null, p_player: Player = null) -> void:
+		super(p_map, p_player)
+
+	func create_field_vision() -> void:
+		super.create_field_vision()
+		add_square(1, -1, "NorthEast")
+		add_square(1, 1, "SouthEast")
+		add_square(2, 0, "East")
+
+## VISION: FAR-SIGHT ##
+#	KeenEyed + farther squares
+class FarSight extends KeenEyed:
+	func _init(p_map: Map = null, p_player: Player = null) -> void:
+		super(p_map, p_player)
+
+	func create_field_vision() -> void:
+		super.create_field_vision()
+
+		var extra_squares := [
+			{ "dx": 0, "dy": -2, "move": "North" },
+			{ "dx": 0, "dy": 2,  "move": "South" },
+			{ "dx": 1, "dy": -2, "move": "NorthEast" },
+			{ "dx": 1, "dy": 2,  "move": "SouthEast" },
+			{ "dx": 2, "dy": -1, "move": "NorthEast" },
+			{ "dx": 2, "dy": 1,  "move": "SouthEast" },
+		]
+
+		for sq in extra_squares:
+			add_square(sq["dx"], sq["dy"], sq["move"])

@@ -67,13 +67,20 @@ func _create_vision(vision_type: int, target_map: Map, target_player: Player) ->
 	match vision_type:
 		0:
 			return Vision.Cautious.new(target_map, target_player)
+		1:
+			return Vision.KeenEyed.new(target_map, target_player)
+		2:
+			return Vision.FarSight.new(target_map, target_player)
 		_:
-			return Vision.Cautious.new(target_map, target_player)
+			return Vision.Focused.new(target_map, target_player)
 
 # CREATE BRAIN
+#	creates brain depending on setting
 func _create_brain(brain_type: int, target_vision: Vision, target_player: Player, target_map: Map) -> Brain:
 	match brain_type:
 		0:
+			return Brain.Greedy.new(target_vision, target_player, target_map)
+		1:
 			return Brain.Survival.new(target_vision, target_player, target_map)
 		_:
-			return Brain.Survival.new(target_vision, target_player, target_map)
+			return Brain.RandomBrain.new(target_vision, target_player, target_map)
