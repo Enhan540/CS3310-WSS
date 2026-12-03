@@ -49,7 +49,10 @@ func step_turn() -> void:
 	vision.reset_field_vision()
 
 	current_position = player.current_position
-
+	
+	Dialogic.VAR.action_log = brain.last_action
+	Dialogic.start("res://Dialogic/Timelines/turn_log.dtl")
+	
 	# Check win condition (reached rightmost column)
 	if current_position.x >= world_map.width - 1:
 		is_finished = true
@@ -82,5 +85,7 @@ func _create_brain(brain_type: int, target_vision: Vision, target_player: Player
 			return Brain.Greedy.new(target_vision, target_player, target_map)
 		1:
 			return Brain.Survival.new(target_vision, target_player, target_map)
-		_:
+		2:
 			return Brain.RandomBrain.new(target_vision, target_player, target_map)
+		_:
+			return Brain.Greedy.new(target_vision, target_player, target_map)
