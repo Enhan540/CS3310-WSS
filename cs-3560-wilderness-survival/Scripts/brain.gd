@@ -65,8 +65,10 @@ func _rest_costs() -> Vector2i:
 func can_afford_rest() -> bool:
 	if player == null:
 		return false
+	if player.current_strength >= player.max_strength:
+		return false
 	var costs: Vector2i = _rest_costs()
-	return player.current_food > costs.x and player.current_water > costs.y and player.current_strength < player.max_strength
+	return player.current_food >= costs.x and player.current_water >= costs.y
 
 func rest() -> void:
 	if player == null:
