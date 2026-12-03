@@ -68,6 +68,16 @@ class Cautious(Vision):
         except:
             pass
 
+    
+    # add square if its inside map
+    def add_square(self, dx, dy, move):
+        x = self.player.position.x + dx
+        y = self.player.position.y + dy
+
+        if 0 <= y < len(self.ter_list) and 0 <= x < len(self.ter_list[y]):
+            self.field_vision.append((self.ter_list[y][x], move))
+            
+
     def reset_field_vision(self):
 
         self.field_vision = []
@@ -454,3 +464,37 @@ class Cautious(Vision):
 
     def secondClosestTrader(): 
         pass 
+
+
+
+# vision classes
+# focused: (only sees north and south)
+class Focused(Cautious):
+    def create_field_vision(self):
+        super().create_field_vision()
+
+        self.field_vision = [(terrain, move) for terrain, move in self.field_vision if move != "East"]
+
+
+# keen eyed (sees nearby diagonal squares and more east)
+class KeenEyed(Cautious):
+    def create_field_vision(self):
+        super().create_field_vision()
+
+        self.add_square(1, -1, "NorthEast")
+        self.add_square(1, 1, "SouthEast")
+        self.add_square(2, 0, "East")
+
+
+# farsight (sees farther than keen)
+class FarSight(KeenEyed):
+    def create_field_vision(self):
+        super().create_field_vision()
+
+        for dx, dy, move in [
+            (0, -2, "North"), (0, 2, "South"),
+            (1, -2, "NorthEast"), (1, 2, "SouthEast"),
+            (2, -1, "NorthEast"), (2, 1, "SouthEast")
+        ]:
+            self.add_square(dx, dy, move)
+
