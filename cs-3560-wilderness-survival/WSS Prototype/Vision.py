@@ -44,6 +44,7 @@ class Cautious(Vision):
         self.field_vision = []
 
     def create_field_vision(self):
+        self.field_vision = []
 
         # Add North
         try:

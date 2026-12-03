@@ -46,6 +46,8 @@ class Brain():
     # The Brain will change the current
     # position of the player
     def move_player(self, move):
+        if not self.move_check(move):
+            return
 
         # The move is east, then
         # move east
@@ -92,6 +94,43 @@ class Brain():
         # Add gold bonus
         new_terrain.item_bonus[2].add_gold_bonus(self.player)
 
+
+
+    # rest/recover strength
+    def rest(self):
+        x = self.player.position.x
+        y = self.player.position.y
+        terrain = self.vision.ter_list[y][x]
+
+        self.player.current_strength = min(
+            self.player.max_strength,
+            self.player.current_strength + 2
+        )
+
+        self.player.current_food = max(
+            0, self.player.current_food - (terrain.food_cost + 1) // 2
+        )
+        self.player.current_water = max(
+            0, self.player.current_water - (terrain.water_cost + 1) // 2
+        )
+
+        print("Player rested!")
+
+    # Try east first, then other available moves
+    def normal_move(self):
+        if self.move_check("East"):
+            return "East"
+
+        move = self.vision.easiest_path()
+        if self.move_check(move):
+            return move
+
+        for terrain, move in self.vision.field_vision:
+            if self.move_check(move):
+                return move
+
+        return None
+
 class Survival(Brain):
 
     def __init__(self, vision):
@@ -99,100 +138,80 @@ class Survival(Brain):
         super().__init__(vision)
 
     def make_move(self):
-
-        # Right now, take the
-        # easiest path
-        best_move = self.vision.easiest_path()
-        print(best_move)
-        # Assign low stat
         low_stat = 15
+        best_move = None
 
-        # Check if low on food
-        if(self.player.current_food < low_stat):
-
-            # Find the closest food
-            best_move = self.vision.closest_food()
-
-            # The best move is "None". Find the
-            # the second best
-            if(best_move == "None"):
-                best_move = self.vision.second_closest_food()
-
-            # If still None, then return "East"
-            if(best_move == "None"):
-                best_move = "East"
-
-        # Check if low on water and is lower than food
-        # originally overwritten lower food if water was also low
-        if(self.player.current_water < low_stat and self.player.current_water < self.player.current_food):
+        # Look for water if water is running low
+        if (self.player.current_water < low_stat and
+                self.player.current_water <= self.player.current_food):
 
             best_move = self.vision.closest_water()
 
-            if(best_move == "None"):
+            if not self.move_check(best_move):
                 best_move = self.vision.second_closest_water()
-            
-            if(best_move == "None"):
-                best_move = "East"
-        
-        # Check if low on strength or the best
-        # move is to rest
-        if(self.player.current_strength < low_stat or best_move == "Rest" or not self.move_check(best_move)):
 
-            # Then rest in the current square
-            print("Player rested!")
+        # Look for food if food is running low
+        elif self.player.current_food < low_stat:
+            best_move = self.vision.closest_food()
 
-            # Reduce water and and food based on
-            # current position of the terrain
-            self.player.current_food -= max(1, self.vision.ter_list[self.player.position.y][self.player.position.x].food_cost // 2)
+            if not self.move_check(best_move):
+                best_move = self.vision.second_closest_food()
 
-            if(self.player.current_food < 0):
-                self.player.current_food = 0
+        # Otherwise, try moving east or another square
+        if not self.move_check(best_move):
+            best_move = self.normal_move()
 
-            self.player.current_water -= max(1, self.vision.ter_list[self.player.position.y][self.player.position.x].water_cost // 2)
-            
-            if(self.player.current_water < 0):
-                self.player.current_water = 0
+        # Rest if strength is low and food/water are available
+        x = self.player.position.x
+        y = self.player.position.y
+        terrain = self.vision.ter_list[y][x]
 
-            # Gain strength; adjust however you want
-            strength = 6
+        food_cost = (terrain.food_cost + 1) // 2
+        water_cost = (terrain.water_cost + 1) // 2
 
-            self.player.current_strength += strength
+        if (self.player.current_strength < 5 and
+                self.player.current_food > food_cost and
+                self.player.current_water > water_cost):
+            self.rest()
 
-            if(self.player.current_strength > self.player.max_strength):
-                self.player.current_strength = self.player.max_strength
+        elif self.move_check(best_move):
+            self.move_player(best_move)
 
-            return
-
-        self.move_player(best_move)
-        return
-
-
+        else:
+            self.rest()
 
 
 # greedy brain (looks for gold)
-class Greedy(Survival):
+class Greedy(Brain):
     def make_move(self):
         
         move = self.vision.closest_gold()
 
+        if not self.move_check(move):
+            move = self.normal_move()
+
         if self.move_check(move):
             self.move_player(move)
         else:
-            super().make_move()
-
+            self.rest()
 
 # random brain (picks any random valid move)
-class Random(Survival):
+class Random(Brain):
     def make_move(self):
-        
         moves = []
 
+        # Find all affordable visible moves
         for terrain, move in self.vision.field_vision:
             if move not in moves and self.move_check(move):
                 moves.append(move)
 
+        # Allow eastward movement
+        if self.move_check("East") and "East" not in moves:
+            moves.append("East")
+
         if moves:
             self.move_player(random.choice(moves))
         else:
-            super().make_move()
+            self.rest()
+
 
