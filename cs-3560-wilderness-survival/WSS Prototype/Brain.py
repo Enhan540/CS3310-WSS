@@ -23,7 +23,18 @@ class Brain():
         else:
             return False
 
-        terrain = self.vision.ter_list[x][y]    # gets terrain of tile being moved to
+        # check first if next position is inside the map
+
+        if y < 0 or y >= len(self.vision.ter_list):
+            return False
+        if x < 0 or x >= len(self.vision.ter_list[0]):
+            return False
+        
+
+        # terrain = self.vision.ter_list[x][y] # get terrain of next square
+        # terrian stored as [r][col] so I think its actually [y][x] instead of [x][y]
+        terrain = self.vision.ter_list[y][x]
+
 
         # checks stats with movement costs
         return (self.player.current_strength >= terrain.movement_cost
