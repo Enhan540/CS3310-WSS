@@ -31,19 +31,10 @@ class Brain():
             return False
 
         # check first if next position is inside the map
-
-        if y < 0 or y >= len(self.vision.ter_list):
-            return False
-        if x < 0 or x >= len(self.vision.ter_list[0]):
-            return False
-        
-
-        # terrain = self.vision.ter_list[x][y] # get terrain of next square
-        # terrian stored as [r][col] so I think its actually [y][x] instead of [x][y]
-        terrain = self.vision.ter_list[y][x]
         if not (0 <= y < len(self.vision.ter_list) and 0 <= x < len(self.vision.ter_list[y])):
             return False
-
+        # terrain = self.vision.ter_list[x][y] # get terrain of next square
+        # terrian stored as [r][col] so I think its actually [y][x] instead of [x][y]
         terrain = self.vision.ter_list[y][x]
 
 
