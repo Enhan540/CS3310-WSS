@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://xpigmgyrmrow" path="res://Scripts/main_menu.gd" id="1_b7htb"]
 [ext_resource type="Theme" uid="uid://cu7vd1i1txp12" path="res://Assets/menuButtonTheme.tres" id="2_5pknu"]
 [ext_resource type="LabelSettings" uid="uid://cpskktg4jspab" path="res://Assets/menuTitleSettings.tres" id="2_b7htb"]
+[ext_resource type="AudioStream" uid="uid://ceckd75h3bqsl" path="res://Sounds/ui_stuff.mp3" id="4_d7fxo"]
 
 [node name="MainMenu" type="Control" unique_id=954994419]
 layout_mode = 3
@@ -64,6 +65,9 @@ text = "SETTINGS"
 layout_mode = 2
 theme = ExtResource("2_5pknu")
 text = "QUIT"
+
+[node name="Click" type="AudioStreamPlayer" parent="." unique_id=1729469523]
+stream = ExtResource("4_d7fxo")
 
 [connection signal="pressed" from="VBoxContainer/Play" to="." method="_on_play_pressed"]
 [connection signal="pressed" from="VBoxContainer/Settings" to="." method="_on_settings_pressed"]
