@@ -100,7 +100,7 @@ class Cautious extends Vision:
 			var cost: int = _cost(entry)
 			if move == "East" and east_move == "None":
 				east_move = move
-			if cost < best_cost:
+			if cost < best_cost or (cost == best_cost and move == "East"):
 				best_cost = cost
 				best_move = move
 
@@ -120,10 +120,11 @@ class Cautious extends Vision:
 		var best_cost: int = MAX_COST
 		var best_move: String = "None"
 		for entry in field_vision:
+			var move: String = str(entry["move"])
 			var cost: int = _cost(entry)
-			if cost < best_cost:
+			if cost < best_cost or (cost == best_cost and move == "East"):
 				best_cost = cost
-				best_move = str(entry["move"])
+				best_move = move
 		return _apply_strength_check(best_move)
 
 

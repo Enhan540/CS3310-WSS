@@ -12,8 +12,8 @@ const OFFSETS := {
 var vision: Vision
 var player: Player
 var world_map: Map
-
 var last_action: String = ""
+var previous_position: Vector2i = Vector2i(-1, -1)
 
 func _init(p_vision: Vision = null, p_player: Player = null, p_map: Map = null) -> void:
 	vision = p_vision
@@ -41,9 +41,10 @@ func move_check(move: String) -> bool:
 func move_player(move: String) -> void:
 	if not move_check(move):
 		return
-	
+
+	previous_position = player.current_position
 	last_action = "moved [color=yellow]" + move.to_upper() + "[/color]"
-	
+
 	var target: Vector2i = player.current_position + OFFSETS[move]
 	player.set_grid_position(target)
 	player.deduct_cost(world_map.get_cell_data(target))
@@ -65,33 +66,51 @@ func can_afford_rest() -> bool:
 	if player == null:
 		return false
 	var costs: Vector2i = _rest_costs()
-	return player.current_food > costs.x and player.current_water > costs.y
+	return player.current_food > costs.x and player.current_water > costs.y and player.current_strength < player.max_strength
 
 func rest() -> void:
 	if player == null:
 		return
-	
+
 	last_action = "decided to [color=yellow]REST[/color]"
-	
+
 	var costs: Vector2i = _rest_costs()
 	player.current_food = max(0, player.current_food - costs.x)
 	player.current_water = max(0, player.current_water - costs.y)
 	player.current_strength = min(player.max_strength, player.current_strength + 2)
 	player._sync_and_notify()
-	print("Player rested!")
+
+func _is_backtrack(move: String) -> bool:
+	if player == null or not OFFSETS.has(move):
+		return false
+	return (player.current_position + OFFSETS[move]) == previous_position
 
 func normal_move() -> String:
 	if vision != null:
 		var path_move: String = vision.easiest_path()
-		if move_check(path_move):
+		if path_move == "Rest":
+			return "Rest"
+		if move_check(path_move) and not _is_backtrack(path_move):
 			return path_move
+
+		# Prefer non-backtracking moves first
+		for entry in vision.field_vision:
+			var candidate: String = str(entry.get("move", ""))
+			if move_check(candidate) and not _is_backtrack(candidate):
+				return candidate
+
+	if move_check("East"):
+		return "East"
+
+	# Allow backtracking only if there is no other valid move
+	if vision != null:
 		for entry in vision.field_vision:
 			var candidate: String = str(entry.get("move", ""))
 			if move_check(candidate):
 				return candidate
-	return "East" if move_check("East") else ""
 
-# Returns a valid move, "Rest" if too weak for the chosen tile, or "" if none found
+	return ""
+
 func _pick_from_pair(primary: String, secondary: String) -> String:
 	for candidate in [primary, secondary]:
 		if candidate == "Rest":
@@ -125,13 +144,11 @@ class Survival extends Brain:
 			return
 
 		if not move_check(move):
-			var ease: String = vision.easiest_path()
-			if ease == "Rest" and can_afford_rest():
-				rest()
-				return
 			move = normal_move()
 
-		if move_check(move):
+		if move == "Rest" and can_afford_rest():
+			rest()
+		elif move_check(move):
 			move_player(move)
 		elif can_afford_rest():
 			rest()
@@ -153,7 +170,9 @@ class Greedy extends Brain:
 		if not move_check(move):
 			move = normal_move()
 
-		if move_check(move):
+		if move == "Rest" and can_afford_rest():
+			rest()
+		elif move_check(move):
 			move_player(move)
 		elif can_afford_rest():
 			rest()
@@ -165,6 +184,11 @@ class RandomBrain extends Brain:
 
 	func make_move() -> void:
 		if player == null or vision == null:
+			return
+
+		# Rest if strength is critically low so RandomBrain can recover to keep exploring
+		if player.current_strength < 5 and can_afford_rest():
+			rest()
 			return
 
 		var moves: Array[String] = []
