@@ -1,4 +1,5 @@
 import math
+import random
 
 class Brain():
 
@@ -155,3 +156,34 @@ class Survival(Brain):
 
         self.move_player(best_move)
         return
+
+
+
+
+# greedy brain (looks for gold)
+class Greedy(Survival):
+    def make_move(self):
+        
+        move = self.vision.closest_gold()
+
+        if self.move_check(move):
+            self.move_player(move)
+        else:
+            super().make_move()
+
+
+# random brain (picks any random valid move)
+class Random(Survival):
+    def make_move(self):
+        
+        moves = []
+
+        for terrain, move in self.vision.field_vision:
+            if move not in moves and self.move_check(move):
+                moves.append(move)
+
+        if moves:
+            self.move_player(random.choice(moves))
+        else:
+            super().make_move()
+
