@@ -243,26 +243,27 @@ class Cautious(Vision):
     def closestTrader(): 
         pass
 
-    def easiest_path(self): 
-
-        # This is the same deal as the closest food
-        # but we don't look at the item but rather
-        # the terrain itself
+    def easiest_path(self):
         smallest_cost = float("inf")
         best_move = "None"
-
-        for terrain, move in self.field_vision:  
-
-            if(terrain.movement_cost < smallest_cost):
-
+    
+        # find square with lowest movement cost
+        for terrain, move in self.field_vision:
+            if terrain.movement_cost < smallest_cost:
                 smallest_cost = terrain.movement_cost
                 best_move = move
-
+    
+            # if costs are equal, prefer east 
+            elif terrain.movement_cost == smallest_cost and move == "East":
+                best_move = move
+    
+        # check if player has enough strength
         for terrain, move in self.field_vision:
-            if(move == best_move and terrain.movement_cost > self.player.current_strength):
+            if move == best_move and terrain.movement_cost > self.player.current_strength:
                 return "Rest"
-
+    
         return best_move
+
 
     def second_closest_food(self): 
 
