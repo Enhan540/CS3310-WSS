@@ -21,6 +21,12 @@ class Brain():
             y -= 1
         elif move == "South":
             y += 1
+        elif move == "NorthEast":        # adding for the visionclasses
+            x += 1
+            y -= 1
+        elif move == "SouthEast":        # adding for the visionclasses
+            x += 1
+            y += 1
         else:
             return False
 
@@ -34,6 +40,10 @@ class Brain():
 
         # terrain = self.vision.ter_list[x][y] # get terrain of next square
         # terrian stored as [r][col] so I think its actually [y][x] instead of [x][y]
+        terrain = self.vision.ter_list[y][x]
+        if not (0 <= y < len(self.vision.ter_list) and 0 <= x < len(self.vision.ter_list[y])):
+            return False
+
         terrain = self.vision.ter_list[y][x]
 
 
@@ -62,6 +72,14 @@ class Brain():
         # move south
         elif(move == "South"):
 
+            self.player.position.y += 1
+
+        elif move == "NorthEast":
+            self.player.position.x += 1
+            self.player.position.y -= 1
+
+        elif move == "SouthEast":
+            self.player.position.x += 1
             self.player.position.y += 1
 
         # As it enters the square
