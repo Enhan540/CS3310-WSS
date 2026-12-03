@@ -10,17 +10,38 @@ func _init(p_map: Map = null, p_player: Player = null) -> void:
 	world_map = p_map
 	player = p_player
 
-func create_field_vision() -> void: pass
-func reset_field_vision() -> void: pass
-func closest_food() -> String: return "None"
-func closest_water() -> String: return "None"
-func closest_gold() -> String: return "None"
-func closest_trader() -> String: return "None"
-func easiest_path() -> String: return "None"
-func second_closest_food() -> String: return "East"
-func second_closest_water() -> String: return "East"
-func second_closest_gold() -> String: return "East"
-func second_closest_trader() -> String: return "East"
+func create_field_vision() -> void:
+	pass
+
+func reset_field_vision() -> void:
+	pass
+
+func closest_food() -> String:
+	return "None"
+
+func closest_water() -> String:
+	return "None"
+
+func closest_gold() -> String:
+	return "None"
+
+func closest_trader() -> String:
+	return "None"
+
+func easiest_path() -> String:
+	return "None"
+
+func second_closest_food() -> String:
+	return "East"
+
+func second_closest_water() -> String:
+	return "East"
+
+func second_closest_gold() -> String:
+	return "East"
+
+func second_closest_trader() -> String:
+	return "East"
 
 
 class Cautious extends Vision:
@@ -75,17 +96,22 @@ class Cautious extends Vision:
 		var amount: int = int(state.get(prefix + "_bonus", 0))
 		if amount <= 0:
 			return false
-		return bool(state.get(prefix + "_repeating", false)) or bool(state.get(prefix + "_available", true))
+		var is_repeating: bool = bool(state.get(prefix + "_repeating", false))
+		var is_available: bool = bool(state.get(prefix + "_available", true))
+		return is_repeating or is_available
 
 	func _cost(entry: Dictionary) -> int:
-		return int((entry["data"] as TileData).get_custom_data("movement_cost"))
+		var data: TileData = entry["data"]
+		return int(data.get_custom_data("movement_cost"))
 
 	func _apply_strength_check(move: String) -> String:
 		if move == "None" or player == null:
 			return move
 		for entry in field_vision:
-			if entry["move"] == move and _cost(entry) > player.current_strength:
-				return "Rest"
+			if str(entry.get("move", "")) == move:
+				var cost: int = _cost(entry)
+				if cost > player.current_strength or player.current_strength <= 10:
+					return "Rest"
 		return move
 
 	func _find_resource_move(prefix: String, prefer_east: bool = false) -> String:
@@ -94,9 +120,10 @@ class Cautious extends Vision:
 		var east_move: String = "None"
 
 		for entry in field_vision:
-			if not _has_resource(entry["state"], prefix):
+			var state: Dictionary = entry.get("state", {})
+			if not _has_resource(state, prefix):
 				continue
-			var move: String = str(entry["move"])
+			var move: String = str(entry.get("move", ""))
 			var cost: int = _cost(entry)
 			if move == "East" and east_move == "None":
 				east_move = move
@@ -109,18 +136,29 @@ class Cautious extends Vision:
 
 		return _apply_strength_check(best_move)
 
-	func closest_food() -> String: return _find_resource_move("food", false)
-	func closest_water() -> String: return _find_resource_move("water", false)
-	func closest_gold() -> String: return _find_resource_move("gold", false)
-	func second_closest_food() -> String: return _find_resource_move("food", true)
-	func second_closest_water() -> String: return _find_resource_move("water", true)
-	func second_closest_gold() -> String: return _find_resource_move("gold", true)
+	func closest_food() -> String:
+		return _find_resource_move("food", false)
+
+	func closest_water() -> String:
+		return _find_resource_move("water", false)
+
+	func closest_gold() -> String:
+		return _find_resource_move("gold", false)
+
+	func second_closest_food() -> String:
+		return _find_resource_move("food", true)
+
+	func second_closest_water() -> String:
+		return _find_resource_move("water", true)
+
+	func second_closest_gold() -> String:
+		return _find_resource_move("gold", true)
 
 	func easiest_path() -> String:
 		var best_cost: int = MAX_COST
 		var best_move: String = "None"
 		for entry in field_vision:
-			var move: String = str(entry["move"])
+			var move: String = str(entry.get("move", ""))
 			var cost: int = _cost(entry)
 			if cost < best_cost or (cost == best_cost and move == "East"):
 				best_cost = cost
@@ -134,7 +172,11 @@ class Focused extends Cautious:
 
 	func create_field_vision() -> void:
 		super.create_field_vision()
-		field_vision = field_vision.filter(func(e: Dictionary) -> bool: return e["move"] != "East")
+		var filtered: Array[Dictionary] = []
+		for entry in field_vision:
+			if str(entry.get("move", "")) != "East":
+				filtered.append(entry)
+		field_vision = filtered
 
 
 class KeenEyed extends Cautious:

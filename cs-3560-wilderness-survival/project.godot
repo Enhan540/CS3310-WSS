@@ -19,6 +19,8 @@ config/icon="res://icon.svg"
 
 GameManager="*uid://cff0tn1paqmjg"
 Dialogic="*uid://ds2q0uclmolvu"
+MainMusicLoop="*uid://cc5kngf2rqwst"
+UiPress="*uid://bnnltv3n4o5li"
 
 [dialogic]
 
