@@ -57,6 +57,7 @@ folder_colors={
 "res://Dialogic/": "yellow",
 "res://Scenes/": "green",
 "res://Scripts/": "blue",
+"res://Sounds/": "pink",
 "res://addons/": "teal"
 }
 

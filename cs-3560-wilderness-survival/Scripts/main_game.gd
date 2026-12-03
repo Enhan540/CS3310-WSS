@@ -17,6 +17,7 @@ var is_finished: bool
 
 # READY
 func _ready() -> void:
+	Dialogic.signal_event.connect(end_of_game)
 	difficulty = Difficulty.new(GameManager.difficulty)
 
 	# Initialize player stats and starting grid position
@@ -89,3 +90,6 @@ func _create_brain(brain_type: int, target_vision: Vision, target_player: Player
 			return Brain.RandomBrain.new(target_vision, target_player, target_map)
 		_:
 			return Brain.Greedy.new(target_vision, target_player, target_map)
+
+func end_of_game(game_over: String) -> void:
+	get_tree().change_scene_to_file(game_over)
