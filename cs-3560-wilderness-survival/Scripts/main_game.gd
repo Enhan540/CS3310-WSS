@@ -3,6 +3,7 @@ extends Node2D
 # ONREADY VARIABLES
 @onready var player: Node2D = $Player
 @onready var map: TileMapLayer = $Map/TileMapLayer
+@onready var fog: Node2D = $FogOfWar
 @onready var world_map: Map = $Map
 
 # Difficulty
@@ -32,6 +33,9 @@ func _ready() -> void:
 	player.vision = vision
 	player.brain = brain
 
+	GameManager.path.append(GameManager.current_position)
+	fog.generate_fog()
+
 # UNHANDLED INPUT
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
@@ -50,6 +54,8 @@ func step_turn() -> void:
 	vision.reset_field_vision()
 
 	current_position = player.current_position
+	GameManager.path.append(GameManager.current_position)
+	fog.generate_fog()
 	
 	Dialogic.VAR.action_log = brain.last_action
 	Dialogic.start("res://Dialogic/Timelines/turn_log.dtl")
@@ -75,8 +81,10 @@ func _create_vision(vision_type: int, target_map: Map, target_player: Player) ->
 			return Vision.KeenEyed.new(target_map, target_player)
 		2:
 			return Vision.FarSight.new(target_map, target_player)
-		_:
+		3:
 			return Vision.Focused.new(target_map, target_player)
+		_:
+			return Vision.Cautious.new(target_map, target_player)
 
 # CREATE BRAIN
 #	creates brain depending on setting
